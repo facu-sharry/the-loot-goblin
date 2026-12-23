@@ -54,12 +54,12 @@ func _ready() -> void:
 		push_error("Entity has no dash signal")
 
 func _on_systems_ready(movement: MovementSystem, _attack: AttackSystem, _anim: AnimationSystem):
-	fsm = _body.fsm
-	# Get the FSM from the entity if present
-	if "fsm" in _body and _body.fsm != null:
-		fsm = _body.fsm
+	# Get the movement FSM from the entity
+	if "movement_fsm" in _body and _body.movement_fsm != null:
+		fsm = _body.movement_fsm
 	else:
-		push_error("Entity has no FSM configured or associated, system failure")
+		push_error("Entity has no movement FSM configured or associated, system failure")
+		return
 
 	idle_state = IdleState.new("Idle")
 	move_state = MoveState.new("Move")

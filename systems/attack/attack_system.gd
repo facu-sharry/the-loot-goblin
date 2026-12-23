@@ -8,7 +8,7 @@ var _systems_initialized: bool = false
 
 # State Machines for Attacks
 var attack1_state: Attack1State
-var idle_state: IdleState
+var idle_state: AttackIdleState
 # State Machines for Attacks - end
 
 # Attack System parameters
@@ -44,22 +44,30 @@ func _ready() -> void:
 		push_error("Entity has no attack signal")
 
 func _on_systems_ready(_movement: MovementSystem, _attack: AttackSystem, _anim: AnimationSystem):
-	fsm = _body.fsm
-	# Get the FSM from the entity if present
-	if "fsm" in _body and _body.fsm != null:
-		fsm = _body.fsm
+	# Get the attack FSM from the entity
+	if "attack_fsm" in _body and _body.attack_fsm != null:
+		fsm = _body.attack_fsm
 	else:
-		push_error("Entity has no FSM configured or associated, system failure")
+		push_error("Entity has no attack FSM configured or associated, system failure")
+		return
 
+	idle_state = AttackIdleState.new("AttackIdle")
 	attack1_state = Attack1State.new("Attack1")
 	
-	for state in [attack1_state]:
+	for state in [idle_state, attack1_state]:
 		state.attack = self
 		state.movement = _movement
 		state.fsm = fsm
 		fsm.add_child(state)
 
+	fsm.change_state(idle_state)
+	call_deferred("_emit_initial_state")
+
 	_systems_initialized = true
+
+func _emit_initial_state():
+	if fsm and fsm.current_state:
+		fsm.state_changed.emit(fsm.current_state)
 
 func _physics_process(delta: float) -> void:
 	if not _systems_initialized or fsm == null:
