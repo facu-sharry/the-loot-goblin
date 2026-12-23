@@ -159,7 +159,7 @@ files (missing values default to `0` / empty).
   - Resource scripts: `<Thing>Resource.gd`; data instances: `<Thing>Data.tres`
 - **Keep systems decoupled:** entity emits signals; systems subscribe and act.
   Systems/states must not read `Input` directly. Cross-system coordination happens
-  through shared FSM state transitions or explicit references wired at init.
+  through state machine transitions or explicit references wired at init.
 - **Initialization order matters:** keep the deferred `systems_ready` handshake when
   adding systems. Never assume another system's `_ready` or states exist early.
 - **Adding a new system:**
@@ -167,8 +167,8 @@ files (missing values default to `0` / empty).
   2. Add a `Node` child with that script to the entity scene (`player.tscn`), and a
      signal on the entity root if it needs input.
   3. In `_ready`, validate the parent, connect signals, pull data from the entity.
-  4. In `_on_systems_ready`, get `_body.fsm`, create and wire states, add them to the
-     FSM, then mark initialized. Add initialization/guards to `_physics_process`.
+  4. In `_on_systems_ready`, get its FSM from the entity, create and wire states, add
+     them to the FSM, then mark initialized. Add initialization/guards to `_physics_process`.
   5. If it introduces new states and/or data, update `AnimationSystem` and `data/`.
 - **Adding a new state:** create the script under the system's `states/` folder,
   extend the system's state base, implement `_init(p_name)`, `enter`, `exit`,
@@ -183,6 +183,11 @@ files (missing values default to `0` / empty).
 - **Git:** commit messages use `<ticket> <summary>`, e.g. `LG-6 ...`. Feature branches
   follow `feature_LG-<n>_<slug>` (e.g. `feature_LG-6_player-attack-state`). The human
   performs commits and pushes — see **Git ownership & safety** below.
+- **End-of-feature deliverables:** at the end of every feature, the user will ask for two
+  artifacts, and you should be ready to produce them:
+  1. A **Pull Request Description** summarizing the branch's changes for the PR body.
+  2. A **Release Note** describing what changed in the current branch — or, when on the
+     `develop` branch, what `develop` changed compared to `main`.
 - **Input actions** (defined in `project.godot`): `up/down/left/right` (WASD),
   `attack` (left mouse), `interact` (E), `dash` (Shift).
 - **Physics layers:** 1 = `Player`, 5 = `Walls` (bit value 16). Player has
@@ -263,8 +268,8 @@ files (missing values default to `0` / empty).
   numbers in logic — put them in resources.
 - **Frame-rate independence.** Use `delta` for all time-based math; never assume a fixed
   FPS. Physics in `_physics_process`; input/visual polling in `_process`.
-- **Decouple through signals.** Systems talk via entity signals and the shared FSM, not by
-  reaching into each other's internals (beyond the references wired at init).
+- **Decouple through signals.** Systems talk via entity signals and their own state
+  machines, not by reaching into each other's internals (beyond the references wired at init).
 - **Pool spawned objects.** Projectiles, enemies, pickups, and particles should be pooled
   (reuse/free-list), not instantiated and freed every frame.
 - **Avoid per-frame allocations.** Don't build new Arrays/Dictionaries/objects inside
