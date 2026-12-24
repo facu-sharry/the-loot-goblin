@@ -1,13 +1,14 @@
 # AGENTS.md — The Loot Goblin
 
 Guidance for AI coding agents working in this repository. Read this before making changes.
+Design vision, inspirations, and scope live in `brief.md`; art & asset standards live in `conventions.md` — read the file that owns your question; neither repeats the other.
 
 ## Project
 
 2D pixel-art game built with **Godot 4.6** (GDScript, GL Compatibility renderer).
 
 - Main scene: `res://entities/playground.tscn`
-- Viewport: 480x270, window 1200x720, viewport stretch mode, nearest-neighbor texture filter
+- Render: 480x270 logical pixel grid shown 4x at 1920x1080 (canvas_items stretch, integer scale, nearest-neighbor filter, 2D lighting at native 1080p) — details in `conventions.md` §1
 - Godot binary in this environment: `/usr/local/bin/godot` (4.6.stable)
 - There is no automated test suite. Smoke check: `godot --headless --path . --quit` (should print `[FSM] → Idle` and exit 0). Always verify changes in-engine.
 
